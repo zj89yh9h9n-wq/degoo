@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d18">
+<title>DEGOO — Tout se vend, tout se trouve.</title>
+<style>
+:root{--bg:#100d18;--panel:#1b1427;--purple:#a66cff;--text:#f7f2ff;--muted:#b8acc8;--line:#403052}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif}
+header{padding:22px 18px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#100d18f2;z-index:2}
+.logo{font-size:34px;font-weight:900;letter-spacing:1px}.logo span{color:var(--purple)}.slogan{color:var(--muted);margin-top:0}
+input,textarea,select,button{font:inherit}input,textarea,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#21192d;color:var(--text);margin:6px 0 14px}
+button{border:0;border-radius:13px;padding:13px 16px;background:var(--purple);color:#160d22;font-weight:750;cursor:pointer}
+nav{display:flex;gap:8px;padding:12px 16px;position:sticky;top:117px;background:var(--bg);z-index:1}
+nav button{flex:1;padding:11px 8px}nav button.secondary{background:#2a2038;color:var(--text)}
+main{padding:18px;max-width:760px;margin:auto}.hero{background:linear-gradient(135deg,#251638,#171020);border:1px solid #65428b;border-radius:22px;padding:24px;margin-bottom:24px}
+h1{font-size:30px;line-height:1.1;margin:10px 0}.muted{color:var(--muted)}.section-title{margin:24px 0 12px}
+.categories{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#2a2038;color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:30px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.item img{width:100%;aspect-ratio:1.2;object-fit:cover;background:#251c31}.item .info{padding:12px}.price{color:#c7a2ff;font-weight:800}.hidden{display:none!important}.panel{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:18px}label{display:block;font-weight:650;margin-top:8px}.empty{padding:20px;text-align:center;color:var(--muted)}footer{text-align:center;color:#8f829f;padding:30px 16px;font-size:13px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="logo">DEG<span>OO</span></div><div class="slogan">Tout se vend, tout se trouve.</div></header>
+<nav><button onclick="show('home')">Accueil</button><button class="secondary" onclick="show('sell')">＋ Vendre</button><button class="secondary" onclick="show('favorites')">♡ Favoris</button></nav>
+<main>
+<section id="home">
+<div class="hero"><div style="color:#cba8ff;font-weight:800">BIENVENUE SUR DEGOO</div><h1>La bonne affaire est peut-être ici.</h1><p class="muted">Mode, high-tech, maison, loisirs… découvre des articles près de toi.</p></div>
+<input id="search" placeholder="⌕ Rechercher un article…" oninput="render()">
+<h2 class="section-title">Catégories</h2><div class="categories" id="categories"></div>
+<h2 class="section-title">Les annonces</h2><div id="listings" class="grid"></div>
+</section>
+<section id="sell" class="hidden">
+<h2>Vendre un article</h2><p class="muted">Ajoute ton article à DEGOO.</p>
+<form id="sellForm" class="panel">
+<label for="title">Nom de l'article *</label><input id="title" required maxlength="70" placeholder="Ex. Veste noire">
+<label for="price">Prix (€) *</label><input id="price" required type="number" min="0" step="0.01" placeholder="Ex. 15">
+<label for="category">Catégorie</label><select id="category"><option>Mode</option><option>High-tech</option><option>Maison</option><option>Loisirs</option><option>Jeux vidéo</option><option>Sports</option><option>Autre</option></select>
+<label for="description">Description</label><textarea id="description" rows="3" maxlength="500" placeholder="Décris ton article…"></textarea>
+<label for="photo">Photo de l'article</label><input id="photo" type="file" accept="image/*">
+<button type="submit" style="width:100%">Publier mon annonce</button>
+<p class="muted" style="font-size:12px">Prototype : les annonces restent enregistrées sur cet appareil uniquement.</p>
+</form></section>
+<section id="favorites" class="hidden"><h2>Mes favoris</h2><div id="favlist" class="grid"></div></section>
+</main>
+<footer>DEGOO · Prototype gratuit de démonstration · Paiement et livraison non intégrés.</footer>
+<script>
+const cats=['Tout','Mode','High-tech','Maison','Loisirs','Jeux vidéo','Sports','Autre'];
+let selected='Tout';
+const getItems=()=>JSON.parse(localStorage.getItem('degoo_items')||'[]');
+const getFav=()=>JSON.parse(localStorage.getItem('degoo_favs')||'[]');
+function show(id){['home','sell','favorites'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='favorites')renderFav();window.scrollTo(0,0)}
+function renderCats(){document.getElementById('categories').innerHTML=cats.map(c=>`<button class="chip" onclick="selected=${JSON.stringify(c)};render()">${c}</button>`).join('')}
+function card(item){return `<article class="item">${item.photo?`<img src="${item.photo}" alt="">`:`<div class="empty">Photo non fournie</div>`}<div class="info"><strong>${escapeHtml(item.title)}</strong><p class="muted">${escapeHtml(item.category)}</p><div class="price">${Number(item.price).toLocaleString('fr-FR')} €</div><button class="secondary" style="margin-top:10px;background:#38264d;color:white;width:100%" onclick="toggleFav('${item.id}')">${getFav().includes(item.id)?'♥ Favori':'♡ Ajouter aux favoris'}</button></div></article>`}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let q=document.getElementById('search').value.toLowerCase();let items=getItems().filter(x=>(selected==='Tout'||x.category===selected)&&(x.title+' '+x.description).toLowerCase().includes(q));document.getElementById('listings').innerHTML=items.length?items.map(card).join(''):'<div class="empty">Aucune annonce pour le moment. Sois le premier à vendre !</div>'}
+function toggleFav(id){let f=getFav();f=f.includes(id)?f.filter(x=>x!==id):[...f,id];localStorage.setItem('degoo_favs',JSON.stringify(f));render();renderFav()}
+function renderFav(){let items=getItems().filter(x=>getFav().includes(x.id));document.getElementById('favlist').innerHTML=items.length?items.map(card).join(''):'<div class="empty">Tu n’as pas encore de favoris.</div>'}
+document.getElementById('sellForm').addEventListener('submit',async e=>{e.preventDefault();let file=document.getElementById('photo').files[0];let photo='';if(file){photo=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}let items=getItems();items.unshift({id:Date.now().toString(),title:document.getElementById('title').value.trim(),price:document.getElementById('price').value,category:document.getElementById('category').value,description:document.getElementById('description').value,photo});try{localStorage.setItem('degoo_items',JSON.stringify(items));e.target.reset();show('home');render();alert('Ton annonce a été publiée sur cet appareil !')}catch(err){alert('La photo est trop volumineuse. Réessaie sans photo ou avec une image plus légère.')}});
+renderCats();render();
+</script>
+</body></html>
